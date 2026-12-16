@@ -11,11 +11,17 @@ It is a web page. There is nothing to install, no account, and nothing is upload
 
 ## Try it in 20 seconds
 
+**Live demo: <https://aditya-gautham.github.io/latent-laptop/>**
+
+Click **Try with sample footage**. That runs a whole session on drawn footage with the clock sped up 120×, so you can see recording, review and export without granting any permission. **Start session** records your real screen and camera.
+
+To run it locally instead:
+
 ```bash
 python3 -m http.server 5173
 ```
 
-Open <http://localhost:5173> and click **Try with sample footage**. That runs a whole session on drawn footage with the clock sped up 120×, so you can see recording, review and export without granting any permission. **Start session** records your real screen and camera.
+Then open <http://localhost:5173>.
 
 ## Why a laptop version
 
