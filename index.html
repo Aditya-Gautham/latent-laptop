@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Latent for laptop · unofficial concept</title>
+  <meta name="description" content="An unofficial concept: Latent on a laptop. Records your screen and camera together and condenses the session into a ten-second timelapse.">
+  <meta name="theme-color" content="#181614">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23181614'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23e8c95f'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://api.fontshare.com/v2/css?f[]=gambarino@400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@fontsource/commit-mono@5/400.css" rel="stylesheet">
+  <link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="wordmark" href="#record" aria-label="Latent for laptop, home">
+      Latent<span class="gold">.</span><span class="wordmark-sub">for laptop</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#record" data-nav="record">Record</a>
+      <a href="#history" data-nav="history">History</a>
+    </nav>
+    <span class="badge" title="Built by a Latent user as a proposal. Not made by or affiliated with Latent.">Unofficial concept</span>
+  </header>
+
+  <main>
+    <!-- ───────────── Setup ───────────── -->
+    <section class="view setup" id="view-setup">
+      <div class="setup-copy">
+        <h1>Your screen is <span class="gold">proof, too.</span></h1>
+        <p class="lede">Record your screen and yourself in one frame, then get the session back as a ten-second timelapse. Your laptop is already plugged in, so your phone can stay in your bag.</p>
+
+        <form class="form" id="setup-form" autocomplete="off">
+          <div class="field">
+            <label class="label" for="tag">Tag</label>
+            <input class="input" id="tag" name="tag" maxlength="28" placeholder="What are you working on?">
+            <div class="chips" id="tag-chips"></div>
+          </div>
+
+          <div class="field">
+            <span class="label" id="mode-label">Mode</span>
+            <div class="segmented" role="group" aria-labelledby="mode-label" id="mode">
+              <button type="button" data-value="stopwatch" aria-pressed="true">Stopwatch</button>
+              <button type="button" data-value="timer" aria-pressed="false">Timer</button>
+              <button type="button" data-value="pomodoro" aria-pressed="false">Pomodoro</button>
+            </div>
+            <div class="mode-detail" id="timer-detail" hidden>
+              <div class="chips" id="timer-chips">
+                <button type="button" class="chip" data-minutes="15">15 min</button>
+                <button type="button" class="chip is-on" data-minutes="25">25 min</button>
+                <button type="button" class="chip" data-minutes="45">45 min</button>
+                <button type="button" class="chip" data-minutes="60">1 hour</button>
+                <button type="button" class="chip" data-minutes="90">1.5 hours</button>
+              </div>
+            </div>
+            <p class="mode-detail help" id="pomodoro-detail" hidden>25-minute rounds with 5-minute breaks. Breaks are not recorded and do not count.</p>
+          </div>
+
+          <div class="field">
+            <span class="label" id="layout-label">Layout</span>
+            <div class="layouts" role="group" aria-labelledby="layout-label" id="layout"></div>
+          </div>
+
+          <div class="field">
+            <span class="label">Record</span>
+            <div class="switches">
+              <label class="switch"><input type="checkbox" id="use-screen" checked><span class="switch-track"></span>Screen</label>
+              <label class="switch"><input type="checkbox" id="use-camera" checked><span class="switch-track"></span>Camera</label>
+            </div>
+            <p class="help" id="support-note" hidden></p>
+          </div>
+
+          <p class="error" id="setup-error" role="alert" hidden></p>
+
+          <div class="actions">
+            <button class="button primary" type="submit" id="start">Start session</button>
+            <button class="button ghost" type="button" id="start-demo">Try with sample footage</button>
+          </div>
+          <p class="help">Your browser will ask which screen or window to share. Everything stays on this laptop: no account, no upload.</p>
+        </form>
+      </div>
+
+      <figure class="phone-wrap">
+        <div class="phone"><canvas id="setup-preview" width="720" height="1280" aria-label="Preview of the recording layout with sample footage"></canvas></div>
+        <figcaption class="caption">Preview · sample footage</figcaption>
+      </figure>
+    </section>
+
+    <!-- ───────────── Live ───────────── -->
+    <section class="view live" id="view-live" hidden>
+      <figure class="phone-wrap">
+        <div class="phone" id="live-phone"></div>
+        <figcaption class="caption" id="live-caption">Live · this is what your timelapse sees</figcaption>
+      </figure>
+
+      <div class="live-panel">
+        <div class="status-row">
+          <span class="rec" id="rec-pill"><span class="rec-dot"></span><span id="rec-text">REC</span></span>
+          <span class="mono-line" id="mode-line">STOPWATCH</span>
+        </div>
+        <div class="clock" id="clock" aria-live="off">0:00:00</div>
+        <div class="tag-line" id="live-tag">OTHER</div>
+
+        <div class="notice" id="live-notice" hidden>
+          <p id="live-notice-text"></p>
+          <button class="button small" type="button" id="reshare">Share screen again</button>
+        </div>
+
+        <div class="actions">
+          <button class="button outline" type="button" id="pause">Pause</button>
+          <button class="button cream" type="button" id="finish">Finish</button>
+        </div>
+
+        <dl class="facts">
+          <div><dt>Screen</dt><dd id="fact-screen">—</dd></div>
+          <div><dt>Camera</dt><dd id="fact-camera">—</dd></div>
+          <div><dt>Timelapse</dt><dd id="fact-frames">0 frames</dd></div>
+        </dl>
+
+        <p class="help" id="live-help">Go do your work. This tab keeps recording in the background, and the clock stops if your screen share stops or the laptop sleeps.</p>
+        <button class="button text" type="button" id="popout" hidden>Pop out a mini timer</button>
+      </div>
+    </section>
+
+    <!-- ───────────── Review ───────────── -->
+    <section class="view review" id="view-review" hidden>
+      <figure class="phone-wrap">
+        <div class="phone"><canvas id="review-canvas" width="720" height="1280" aria-label="Timelapse preview"></canvas></div>
+        <figcaption class="caption" id="review-caption">Timelapse</figcaption>
+      </figure>
+
+      <div class="review-panel">
+        <p class="eyebrow" id="review-eyebrow">Session saved</p>
+        <h2 class="review-title"><span id="review-duration">0s</span> <span class="gold" id="review-tag-title"></span></h2>
+        <p class="mono-line" id="review-stamp"></p>
+
+        <div class="field">
+          <label class="label" for="review-tag">Tag</label>
+          <input class="input" id="review-tag" maxlength="28">
+        </div>
+
+        <div class="field">
+          <span class="label" id="overlay-label">Overlay</span>
+          <div class="chips" role="group" aria-labelledby="overlay-label" id="overlay-chips"></div>
+        </div>
+
+        <div class="actions">
+          <button class="button primary" type="button" id="save-video">Save video</button>
+          <button class="button outline" type="button" id="save-json">Session file</button>
+        </div>
+        <div class="progress" id="encode-progress" hidden><span id="encode-bar"></span></div>
+        <p class="error" id="review-error" role="alert" hidden></p>
+
+        <div class="post">
+          <div class="post-head">
+            <span class="label">Post to Latent</span>
+            <span class="pill-off">Needs Latent's API</span>
+          </div>
+          <div class="segmented is-disabled" aria-disabled="true">
+            <button type="button" disabled>Private</button>
+            <button type="button" disabled>Friends</button>
+            <button type="button" disabled>Group</button>
+          </div>
+          <p class="help">This is where a laptop session would land in your friends' feeds and count on the group leaderboard. It is switched off here because only Latent can connect it.</p>
+        </div>
+
+        <div class="actions tail">
+          <a class="button text" href="#record" id="review-new">New session</a>
+          <a class="button text" href="#history">History</a>
+          <button class="button text danger" type="button" id="delete-session">Delete</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────── History ───────────── -->
+    <section class="view history" id="view-history" hidden>
+      <div class="history-head">
+        <h2>Every hour, <span class="gold">counted.</span></h2>
+        <p class="mono-line" id="week-range"></p>
+      </div>
+
+      <div class="tiles">
+        <div class="tile"><span class="tile-label">Total this week</span><span class="tile-value" id="stat-total">0h 0m</span></div>
+        <div class="tile"><span class="tile-label">Sessions</span><span class="tile-value" id="stat-count">0</span></div>
+        <div class="tile"><span class="tile-label">Daily avg</span><span class="tile-value" id="stat-avg">0h 0m</span></div>
+        <div class="tile"><span class="tile-label">Week streak</span><span class="tile-value" id="stat-streak">0</span></div>
+      </div>
+
+      <div class="week-card">
+        <div class="bars" id="bars" role="img" aria-label="Focus time for each day of this week"></div>
+        <div class="tagsplit" id="tagsplit"></div>
+      </div>
+
+      <div class="grid" id="grid"></div>
+      <p class="empty" id="history-empty" hidden>No sessions yet. Record one and it shows up here.</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>An unofficial concept by a Latent user. Not made by or affiliated with Latent.</span>
+    <a href="https://trylatent.co" target="_blank" rel="noopener">The real Latent for iPhone</a>
+  </footer>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
