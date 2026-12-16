@@ -62,7 +62,7 @@ Not yet tested, and the first things to check on a real machine:
 
 ## How it is built
 
-Plain HTML, CSS and JavaScript modules. No framework, no build step, no dependencies. About 1,600 lines of JavaScript across ten small files, written to be read.
+Plain HTML, CSS and JavaScript modules. No framework, no build step, no dependencies. About 1,800 lines of JavaScript across ten small files, written to be read.
 
 ```
 index.html        the four screens: setup, live, review, history
