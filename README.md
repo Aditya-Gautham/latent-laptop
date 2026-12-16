@@ -53,17 +53,24 @@ It also cannot block distracting apps or sites. A web page has no way to do that
 
 ## What has been tested
 
-Tested in a Chromium browser on macOS, using the sample-footage mode:
+All in Chrome 159 on macOS.
+
+**With sample footage, by hand:**
 
 - All four layouts, all three timer modes, pause and resume, Pomodoro break and next round, Timer auto-finish.
-- Review, overlay switching, tag editing, MP4 export (720×1280, about ten seconds, plays back).
+- Review, overlay switching, tag editing, MP4 export.
 - History: saving, weekly numbers, streak, reopening and deleting a session.
 - The error path when screen sharing is refused.
 
-Not yet tested, and the first things to check on a real machine:
+**With real capture, by a script driving Chrome through `getDisplayMedia` and `getUserMedia`:**
 
-- A real screen share and a real webcam, start to finish.
-- A long session with this tab in the background. The clock and the frame sampler run from a Web Worker and read frames straight from the capture track so that background-tab throttling should not affect them, but that needs a real multi-hour run to confirm.
+- A real browser tab shared as the screen was recorded correctly while this app's tab sat in the background.
+- Seven minutes in a background tab: the clock counted 420 of 420 seconds, frames kept arriving the whole time, and the session exported as a 10.0-second, 300-frame, 720×1280 MP4. That run used Chrome's built-in test camera and test screen.
+
+**Not yet tested:**
+
+- A person's real webcam and a whole-screen share. Both need permission prompts that a script cannot accept.
+- Sessions of an hour or more.
 - Safari, Firefox, Windows and ChromeOS.
 
 ## How it is built
